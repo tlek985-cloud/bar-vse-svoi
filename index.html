@@ -525,276 +525,193 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Montserrat', sans-serif; }
 // ============================================================
 // ИНТЕГРАЦИЯ С GOOGLE SHEETS — ИСПРАВЛЕННАЯ ВЕРСИЯ С PAPA PARSE
 // ============================================================
-const SHEET_ID = '18fQKyHX3rvhx0y1NvBY-ECsU_gTe3iOIIs3hXbCA-XI';
-const MENU_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
-const EVENTS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=1`;
-const CACHE_DURATION = 5 * 60 * 1000;
+        const SHEET_ID = '18fQKyHX3rvhx0y1NvBY-ECsU_gTe3iOIIs3hXbCA-XI';
+        const MENU_CSV_URL = `https://google.com{SHEET_ID}/export?format=csv&gid=0`;
+        const EVENTS_CSV_URL = `https://google.com{SHEET_ID}/export?format=csv&gid=929795136`;
+        const CACHE_DURATION = 5 * 60 * 1000;
 
-// Функция парсинга CSV через PapaParse
-async function parseCSVWithPapa(text) {
-    return new Promise((resolve, reject) => {
-        Papa.parse(text, {
-            header: true,
-            skipEmptyLines: 'greedy',
-            complete: function(results) {
-                if (results.errors.length > 0) {
-                    console.warn('[PapaParse] Ошибки парсинга:', results.errors);
+        function parseCSV(text) {
+            const lines = text.trim().split(/\r?\n/);
+            if (lines.length < 2) return [];
+            const headers = parseCSVLine(lines[0]);
+            const result = [];
+            for (let i = 1; i < lines.length; i++) {
+                if (!lines[i].trim()) continue;
+                const values = parseCSVLine(lines[i]);
+                const row = {};
+                headers.forEach((header, idx) => {
+                    row[header.trim()] = values[idx] !== undefined ? values[idx].trim() : '';
+                });
+                // Игнорируем строки без названия
+                if (row['Название'] || row['name']) {
+                    result.push(row);
                 }
-                resolve(results.data);
-            },
-            error: function(error) {
-                reject(new Error('PapaParse error: ' + error.message));
             }
-        });
-    });
-}
+            return result;
+        }
 
-// Загрузка данных с кэшированием
-async function fetchCSV(url, cacheKey) {
-    const cached = localStorage.getItem(cacheKey);
-    if (cached) {
-        const { data, timestamp } = JSON.parse(cached);
-        if (Date.now() - timestamp < CACHE_DURATION) {
-            console.log(`[Cache] ${cacheKey}: используем кэш`);
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                const nextChar = line[i + 1];
+                if (inQuotes) {
+                    if (char === '"' && nextChar === '"') {
+                        current += '"';
+                        i++;
+                    } else if (char === '"') {
+                        inQuotes = false;
+                    } else {
+                        current += char;
+                    }
+                } else {
+                    if (char === '"') {
+                        inQuotes = true;
+                    } else if (char === ',') {
+                        result.push(current);
+                        current = '';
+                    } else {
+                        current += char;
+                    }
+                }
+            }
+            result.push(current);
+            return result;
+        }
+
+        async function fetchCSV(url, cacheKey) {
+            const cached = localStorage.getItem(cacheKey);
+            if (cached) {
+                const { data, timestamp } = JSON.parse(cached);
+                if (Date.now() - timestamp < CACHE_DURATION) {
+                    return data;
+                }
+            }
+            const freshUrl = `${url}&nocache=${Date.now()}`;
+            const response = await fetch(freshUrl, { cache: 'no-store' });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const text = await response.text();
+            const data = parseCSV(text);
+            localStorage.setItem(cacheKey, JSON.stringify({ data, timestamp: Date.now() }));
             return data;
         }
-    }
-    console.log(`[Fetch] ${cacheKey}: загружаем из сети...`);
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const text = await response.text();
-    const data = await parseCSVWithPapa(text);
-    localStorage.setItem(cacheKey, JSON.stringify({ data, timestamp: Date.now() }));
-    return data;
-}
 
-// Универсальный обработчик ошибок изображений
-function handleImageError(imgElement) {
-    const wrapper = imgElement.parentElement;
-    const fallback = document.createElement('div');
-    fallback.className = 'img-fallback';
-    fallback.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" style="width:60px;height:60px;color:#F59E0B;opacity:0.6"><path stroke-linecap="round" stroke-linejoin="round" d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>`;
-    imgElement.style.display = 'none';
-    wrapper.appendChild(fallback);
-}
+        function handleImageError(imgElement) {
+            const wrapper = imgElement.parentElement;
+            const fallback = document.createElement('div');
+            fallback.className = 'img-fallback';
+            fallback.innerHTML = `<svg xmlns="http://w3.org" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" style="width:60px;height:60px;color:#F59E0B;opacity:0.6"><path stroke-linecap="round" stroke-linejoin="round" d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>`;
+            imgElement.style.display = 'none';
+            wrapper.appendChild(fallback);
+        }
 
-// Проверка валидности строки
-function isValidRow(row, requiredFields) {
-    return requiredFields.every(field => {
-        const value = row[field] || row[field.toLowerCase()] || '';
-        return value && value.trim().length > 0;
-    });
-}
-
-// Создание карточки меню
-function createMenuCard(item, index) {
-    const name = item['Название'] || item['name'] || 'Без названия';
-    const description = item['Описание'] || item['description'] || '';
-    const volume = item['Объём'] || item['volume'] || '';
-    const price = item['Цена'] || item['price'] || '';
-    const image = item['Изображение'] || item['image'] || item['Фото'] || '';
-    const delay = (index % 6) + 1;
-    
-    const imageHtml = image 
-        ? `<div class="menu-card-image-wrapper"><img src="${image}" alt="${name}" class="menu-card-image" onerror="handleImageError(this)"></div>`
-        : `<div class="menu-card-image-wrapper"><div class="img-fallback"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" style="width:60px;height:60px;color:#F59E0B;opacity:0.6"><path stroke-linecap="round" stroke-linejoin="round" d="M7 2v11h3v9l7-12h-4l4-8z"/></svg></div></div>`;
-    
-    return `
-        <div class="bg-dark-card p-6 rounded-2xl border border-gray-800 card-hover menu-card reveal stagger-${delay}">
-            ${imageHtml}
-            <h3 class="text-xl font-bold mb-2 text-amber-500">${name}</h3>
-            <p class="text-gray-400 mb-4">${description}</p>
-            <div class="flex justify-between items-center">
-                <span class="text-gray-500 text-sm">${volume}</span>
-                <span class="text-2xl font-bold text-white">${price}</span>
-            </div>
-        </div>
-    `;
-}
-
-// Создание карточки события
-function createEventCard(item, index) {
-    const day = item['День'] || item['day'] || '';
-    const name = item['Название'] || item['name'] || 'Без названия';
-    const description = item['Описание'] || item['description'] || '';
-    const time = item['Время'] || item['time'] || '';
-    const delay = (index % 3) + 1;
-    
-    return `
-        <div class="bg-gradient-to-br from-gray-800 to-gray-900 p-8 rounded-2xl border border-gray-700 card-hover reveal stagger-${delay}">
-            <div class="text-amber-500 font-bold text-lg mb-2">${day}</div>
-            <h3 class="text-2xl font-bold mb-3 text-white">${name}</h3>
-            <p class="text-gray-400 mb-4">${description}</p>
-            <div class="flex items-center text-gray-500 mb-4">
-                <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
-                <span>${time}</span>
-            </div>
-            <button class="btn-outline px-6 py-2 rounded-full font-semibold w-full">Пойду</button>
-        </div>
-    `;
-}
-
-function showStatus(elementId, type, message) {
-    const el = document.getElementById(elementId);
-    if (type === 'success') {
-        el.innerHTML = `<span class="sheets-live-badge">${message}</span>`;
-    } else if (type === 'error') {
-        el.innerHTML = `<span class="sheets-error">${message}</span>`;
-    } else {
-        el.innerHTML = '';
-    }
-}
-
-// Загрузка меню
-async function loadMenuData() {
-    const loader = document.getElementById('menuLoader');
-    const cocktailsGrid = document.getElementById('cocktailsGrid');
-    const craftGrid = document.getElementById('craftGrid');
-    const foodGrid = document.getElementById('foodGrid');
-    
-    try {
-        const data = await fetchCSV(MENU_CSV_URL, 'menu_cache');
-        console.log('[Menu] Загружено строк:', data.length);
-        console.log('[Menu] Колонки:', Object.keys(data[0] || {}));
-        
-        const categories = {
-            'Авторские коктейли': [],
-            'Крафт и классика': [],
-            'Закуски и горячее': []
-        };
-        
-        const categoryMap = {
-            'Авторские коктейли': ['авторские коктейли', 'коктейли', 'cocktails', 'авторские'],
-            'Крафт и классика': ['крафт и классика', 'крафт', 'craft', 'пиво', 'beer'],
-            'Закуски и горячее': ['закуски и горячее', 'закуски', 'food', 'еда', 'кухня', 'горячее']
-        };
-        
-        // Фильтрация и распределение по категориям
-        data.forEach(row => {
-            // Жёсткая проверка: Название и Категория не должны быть пустыми
-            const name = (row['Название'] || row['name'] || '').trim();
-            const category = String(row['Категория'] || row['category'] || row['Тип'] || '').trim();
+        function createMenuCard(item, index) {
+            const name = (item['Название'] || item['name'] || '').trim();
+            if (!name) return '';
+            const description = item['Описание'] || item['description'] || '';
+            const rawVolume = item['Объем'] || item['Объём'] || item['volume'] || '';
+            const volume = rawVolume && !String(rawVolume).includes('мл') && !String(rawVolume).includes('г') ? `${rawVolume} мл` : rawVolume;
+            const rawPrice = item['Цена'] || item['price'] || '';
+            const price = rawPrice && !String(rawPrice).includes('₽') ? `${rawPrice} ₽` : rawPrice;
+            const image = item['Фото'] || item['Изображение'] || item['image'] || '';
+            const delay = (index % 6) + 1;
             
-            if (!name || !category) {
-                console.warn('[Menu] Пропущена строка с пустым Название или Категория:', row);
-                return;
-            }
+            const imageHtml = image 
+                ? `<div class="menu-card-image-wrapper"><img src="${image}" alt="${name}" class="menu-card-image" onerror="handleImageError(this)"></div>`
+                : `<div class="menu-card-image-wrapper"><div class="img-fallback"><svg xmlns="http://w3.org" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" style="width:60px;height:60px;color:#F59E0B;opacity:0.6"><path stroke-linecap="round" stroke-linejoin="round" d="M7 2v11h3v9l7-12h-4l4-8z"/></svg></div></div>`;
             
-            const categoryLower = category.toLowerCase();
-            let matched = false;
-            
-            for (const [target, aliases] of Object.entries(categoryMap)) {
-                if (aliases.some(alias => categoryLower.includes(alias))) {
-                    categories[target].push(row);
-                    matched = true;
-                    break;
-                }
-            }
-            
-            if (!matched) {
-                categories['Авторские коктейли'].push(row);
-            }
-        });
-        
-        cocktailsGrid.innerHTML = categories['Авторские коктейли'].length > 0
-            ? categories['Авторские коктейли'].map((item, i) => createMenuCard(item, i)).join('')
-            : '<div class="col-span-3 text-center text-gray-500 py-10">В этой категории пока нет позиций</div>';
-        
-        craftGrid.innerHTML = categories['Крафт и классика'].length > 0
-            ? categories['Крафт и классика'].map((item, i) => createMenuCard(item, i)).join('')
-            : '<div class="col-span-3 text-center text-gray-500 py-10">В этой категории пока нет позиций</div>';
-        
-        foodGrid.innerHTML = categories['Закуски и горячее'].length > 0
-            ? categories['Закуски и горячее'].map((item, i) => createMenuCard(item, i)).join('')
-            : '<div class="col-span-3 text-center text-gray-500 py-10">В этой категории пока нет позиций</div>';
-        
-        loader.style.display = 'none';
-        showStatus('menuStatusBadge', 'success', `Google Sheets • ${data.length} позиций`);
-        observeNewElements();
-    } catch (error) {
-        console.error('[Menu Error]', error);
-        loader.innerHTML = `
-            <div class="sheets-error">
-                <div class="text-lg font-bold mb-2">⚠️ Не удалось загрузить меню</div>
-                <div class="text-sm mb-3">${error.message}</div>
-                <div class="text-xs opacity-75 text-left">
-                    <p class="mb-2"><strong>Проверьте:</strong></p>
-                    <ul class="list-disc list-inside space-y-1">
-                        <li>Таблица открыта по ссылке "Все, у кого есть ссылка"</li>
-                        <li>Первый лист содержит меню</li>
-                        <li>Колонки: <code>Категория</code>, <code>Название</code>, <code>Описание</code>, <code>Объём</code>, <code>Цена</code></li>
-                    </ul>
+            return `
+                <div class="bg-dark-card p-6 rounded-2xl border border-gray-800 card-hover menu-card reveal stagger-${delay}">
+                    ${imageHtml}
+                    <h3 class="text-xl font-bold mb-2 text-amber-500">${name}</h3>
+                    <p class="text-gray-400 mb-4">${description}</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-500 text-sm">${volume}</span>
+                        <span class="text-2xl font-bold text-white">${price}</span>
+                    </div>
                 </div>
-            </div>
-        `;
-        showStatus('menuStatusBadge', 'error', 'Ошибка загрузки');
-    }
-}
+            `;
+        }
 
-// Загрузка афиши
-async function loadEventsData() {
-    const loader = document.getElementById('eventsLoader');
-    const eventsGrid = document.getElementById('eventsGrid');
-    
-    try {
-        const data = await fetchCSV(EVENTS_CSV_URL, 'events_cache');
-        console.log('[Events] Загружено строк:', data.length);
-        
-        // Фильтрация пустых строк
-        const validData = data.filter(row => {
-            const name = (row['Название'] || row['name'] || '').trim();
-            const day = (row['День'] || row['day'] || '').trim();
-            return name && day;
-        });
-        
-        eventsGrid.innerHTML = validData.length > 0
-            ? validData.map((item, i) => createEventCard(item, i)).join('')
-            : '<div class="col-span-3 text-center text-gray-500 py-10">Афиша пока пуста</div>';
-        
-        loader.style.display = 'none';
-        showStatus('eventsStatusBadge', 'success', `Google Sheets • ${validData.length} событий`);
-        observeNewElements();
-    } catch (error) {
-        console.error('[Events Error]', error);
-        loader.innerHTML = `
-            <div class="sheets-error">
-                <div class="text-lg font-bold mb-2">⚠️ Не удалось загрузить афишу</div>
-                <div class="text-sm mb-3">${error.message}</div>
-                <div class="text-xs opacity-75 text-left">
-                    <p class="mb-2"><strong>Проверьте:</strong></p>
-                    <ul class="list-disc list-inside space-y-1">
-                        <li>В таблице есть второй лист (gid=1) с афишей</li>
-                        <li>Или измените EVENTS_CSV_URL в коде на правильный gid</li>
-                        <li>Колонки: <code>День</code>, <code>Название</code>, <code>Описание</code>, <code>Время</code></li>
-                    </ul>
+        function createEventCard(item, index) {
+            const name = (item['Название'] || item['name'] || '').trim();
+            if (!name) return '';
+            const day = item['Дата'] || item['День'] || item['day'] || '';
+            const description = item['Описание'] || item['description'] || '';
+            const time = item['Время'] || item['time'] || '';
+            const delay = (index % 3) + 1;
+            
+            return `
+                <div class="bg-gradient-to-br from-gray-800 to-gray-900 p-8 rounded-2xl border border-gray-700 card-hover reveal stagger-${delay}">
+                    <div class="text-amber-500 font-bold text-lg mb-2">${day}</div>
+                    <h3 class="text-2xl font-bold mb-3 text-white">${name}</h3>
+                    <p class="text-gray-400 mb-4">${description}</p>
+                    <div class="flex items-center text-gray-500 mb-4">
+                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                        <span>${time}</span>
+                    </div>
+                    <button onclick="openModal()" class="btn-outline px-6 py-2 rounded-full font-semibold w-full">Пойду</button>
                 </div>
-            </div>
-        `;
-        showStatus('eventsStatusBadge', 'error', 'Ошибка загрузки');
-    }
-}
+            `;
+        }
 
-// Загрузка всех данных
-async function loadAllData() {
-    const btn = document.getElementById('refreshMenuBtn');
-    btn.disabled = true;
-    btn.querySelector('span').textContent = 'Обновление...';
-    
-    document.getElementById('menuLoader').style.display = 'flex';
-    document.getElementById('menuLoader').innerHTML = '<div class="sheets-spinner"></div><div class="sheets-status">Обновляем данные...</div>';
-    document.getElementById('eventsLoader').style.display = 'flex';
-    document.getElementById('eventsLoader').innerHTML = '<div class="sheets-spinner"></div><div class="sheets-status">Обновляем данные...</div>';
-    
-    localStorage.removeItem('menu_cache');
-    localStorage.removeItem('events_cache');
-    
-    await Promise.all([loadMenuData(), loadEventsData()]);
-    
-    btn.disabled = false;
-    btn.querySelector('span').textContent = 'Обновить из таблицы';
-}
+        function showStatus(elementId, type, message) {
+            const el = document.getElementById(elementId);
+            if (type === 'success') {
+                el.innerHTML = `<span class="sheets-live-badge">${message}</span>`;
+            } else if (type === 'error') {
+                el.innerHTML = `<span class="sheets-error">${message}</span>`;
+            } else {
+                el.innerHTML = '';
+            }
+        }
 
-// ============================================================
+        async function loadMenuData() {
+            const loader = document.getElementById('menuLoader');
+            const cocktailsGrid = document.getElementById('cocktailsGrid');
+            const craftGrid = document.getElementById('craftGrid');
+            const foodGrid = document.getElementById('foodGrid');
+            
+            try {
+                const data = await fetchCSV(MENU_CSV_URL, 'menu_cache');
+                const categories = {
+                    'Авторские коктейли': [],
+                    'Крафт и классика': [],
+                    'Закуски и горячее': []
+                };
+                const categoryMap = {
+                    'Авторские коктейли': ['авторские коктейли', 'коктейли', 'cocktails', 'авторские'],
+                    'Крафт и классика': ['крафт и классика', 'крафт', 'craft', 'пиво', 'beer'],
+                    'Закуски и горячее': ['закуски и горячее', 'закуски', 'food', 'еда', 'кухня', 'горячее']
+                };
+                
+                data.forEach(row => {
+                    const name = (row['Название'] || row['name'] || '').trim();
+                    const category = String(row['Категория'] || row['category'] || row['Тип'] || '').trim().toLowerCase();
+                    if (!name || !category) return;
+                    
+                    let matched = false;
+                    for (const [target, aliases] of Object.entries(categoryMap)) {
+                        if (aliases.some(alias => category.includes(alias))) {
+                            categories[target].push(row);
+                            matched = true;
+                            break;
+                        }
+                    }
+                    if (!matched) categories['Авторские коктейли'].push(row);
+                });
+                
+                cocktailsGrid.innerHTML = categories['Авторские коктейли'].length > 0
+                    ? categories['Авторские коктейли'].map((item, i) => createMenuCard(item, i)).join('')
+                    : '<div class="col-span-3 text-center text-gray-500 py-10">В этой категории пока нет позиций</div>';
+                
+                craftGrid.innerHTML = categories['Крафт и классика'].length > 0
+                    ? categories['Крафт и классика'].map((item, i) => createMenuCard(item, i)).join('')
+                    : '<div class="col-span-3 text-center text-gray-500 py-10">В этой категории пока нет позиций</div>';
+                
+                foodGrid.innerHTML = categories['Закуски и горячее'].length > 0
 // ОСТАЛЬНАЯ ЛОГИКА
 // ============================================================
 window.addEventListener('load', function() {
