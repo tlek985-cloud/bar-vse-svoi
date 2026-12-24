@@ -12,7 +12,7 @@
                 
               </style>
                         
-<style>.menu-card img, .card img, [class*='menu'] img { width: 100% !important; height: auto !important; aspect-ratio: 16 / 9 !important; object-fit: cover !important; object-position: center center !important; }</style>
+
 
 <!-- MOBILE_SPEED_BOOST -->
 <style>
@@ -53,34 +53,35 @@
 })();
 </script>
 
-<!-- AFISHA_CDN_BOOST -->
-<script>
-(function() {
-  function optimizeImg(img) {
-    if (!img || img.dataset.cdnDone) return;
-    const src = img.getAttribute('src') || '';
-    if (src.startsWith('https://') && !src.includes('wsrv.nl') && !src.startsWith('data:')) {
-      img.dataset.cdnDone = '1';
-      img.dataset.origSrc = src;
-      img.setAttribute('loading', 'lazy');
-      img.setAttribute('decoding', 'async');
-      img.onerror = function() {
-        if (this.dataset.origSrc && this.src !== this.dataset.origSrc) {
-          this.src = this.dataset.origSrc;
-        }
-      };
-      img.src = 'https://wsrv.nl' + encodeURIComponent(src) + '&w=720&q=80&output=webp';
-    }
+
+
+<!-- CLEAN_MOBILE_FIX_V2 -->
+<style>
+  html, body { -webkit-overflow-scrolling: touch; scroll-behavior: auto !important; }
+  @media (max-width: 768px) {
+    * { transition: none !important; animation: none !important; box-shadow: none !important; }
   }
-  const obs = new MutationObserver(() => {
-    document.querySelectorAll('img').forEach(optimizeImg);
-  });
-  window.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('img').forEach(optimizeImg);
-    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
-  });
-})();
-</script>
+  .menu-card img, .card img, [class*='menu'] img {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+    display: block !important;
+  }
+  [class*='afisha'] img, [class*='event'] img, #afisha img {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: auto !important;
+    object-fit: contain !important;
+    border-radius: 12px !important;
+    display: block !important;
+  }
+  [class*='afisha'] [class*='img'], [class*='event'] [class*='img'], #afisha .card-img {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+</style>
 </head>
                         <body>
                             <!DOCTYPE html>
@@ -203,7 +204,7 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Montserrat', sans-serif; }
 .sheets-refresh-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 </style>
 
-<style>.menu-card img, .card img, [class*='menu'] img { width: 100% !important; height: auto !important; aspect-ratio: 16 / 9 !important; object-fit: cover !important; object-position: center center !important; }</style>
+
 
 <!-- MOBILE_SPEED_BOOST -->
 <style>
@@ -244,34 +245,35 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Montserrat', sans-serif; }
 })();
 </script>
 
-<!-- AFISHA_CDN_BOOST -->
-<script>
-(function() {
-  function optimizeImg(img) {
-    if (!img || img.dataset.cdnDone) return;
-    const src = img.getAttribute('src') || '';
-    if (src.startsWith('https://') && !src.includes('wsrv.nl') && !src.startsWith('data:')) {
-      img.dataset.cdnDone = '1';
-      img.dataset.origSrc = src;
-      img.setAttribute('loading', 'lazy');
-      img.setAttribute('decoding', 'async');
-      img.onerror = function() {
-        if (this.dataset.origSrc && this.src !== this.dataset.origSrc) {
-          this.src = this.dataset.origSrc;
-        }
-      };
-      img.src = 'https://wsrv.nl' + encodeURIComponent(src) + '&w=720&q=80&output=webp';
-    }
+
+
+<!-- CLEAN_MOBILE_FIX_V2 -->
+<style>
+  html, body { -webkit-overflow-scrolling: touch; scroll-behavior: auto !important; }
+  @media (max-width: 768px) {
+    * { transition: none !important; animation: none !important; box-shadow: none !important; }
   }
-  const obs = new MutationObserver(() => {
-    document.querySelectorAll('img').forEach(optimizeImg);
-  });
-  window.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('img').forEach(optimizeImg);
-    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
-  });
-})();
-</script>
+  .menu-card img, .card img, [class*='menu'] img {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+    display: block !important;
+  }
+  [class*='afisha'] img, [class*='event'] img, #afisha img {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: auto !important;
+    object-fit: contain !important;
+    border-radius: 12px !important;
+    display: block !important;
+  }
+  [class*='afisha'] [class*='img'], [class*='event'] [class*='img'], #afisha .card-img {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+</style>
 </head>
 <body class="smooth-scroll">
 <!-- Модальное окно проверки возраста -->
