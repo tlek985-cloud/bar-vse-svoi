@@ -52,6 +52,35 @@
   window.addEventListener('DOMContentLoaded', () => obs.observe(document.body, { childList: true, subtree: true }));
 })();
 </script>
+
+<!-- AFISHA_CDN_BOOST -->
+<script>
+(function() {
+  function optimizeImg(img) {
+    if (!img || img.dataset.cdnDone) return;
+    const src = img.getAttribute('src') || '';
+    if (src.startsWith('https://') && !src.includes('wsrv.nl') && !src.startsWith('data:')) {
+      img.dataset.cdnDone = '1';
+      img.dataset.origSrc = src;
+      img.setAttribute('loading', 'lazy');
+      img.setAttribute('decoding', 'async');
+      img.onerror = function() {
+        if (this.dataset.origSrc && this.src !== this.dataset.origSrc) {
+          this.src = this.dataset.origSrc;
+        }
+      };
+      img.src = 'https://wsrv.nl' + encodeURIComponent(src) + '&w=720&q=80&output=webp';
+    }
+  }
+  const obs = new MutationObserver(() => {
+    document.querySelectorAll('img').forEach(optimizeImg);
+  });
+  window.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('img').forEach(optimizeImg);
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+  });
+})();
+</script>
 </head>
                         <body>
                             <!DOCTYPE html>
@@ -212,6 +241,35 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Montserrat', sans-serif; }
     });
   });
   window.addEventListener('DOMContentLoaded', () => obs.observe(document.body, { childList: true, subtree: true }));
+})();
+</script>
+
+<!-- AFISHA_CDN_BOOST -->
+<script>
+(function() {
+  function optimizeImg(img) {
+    if (!img || img.dataset.cdnDone) return;
+    const src = img.getAttribute('src') || '';
+    if (src.startsWith('https://') && !src.includes('wsrv.nl') && !src.startsWith('data:')) {
+      img.dataset.cdnDone = '1';
+      img.dataset.origSrc = src;
+      img.setAttribute('loading', 'lazy');
+      img.setAttribute('decoding', 'async');
+      img.onerror = function() {
+        if (this.dataset.origSrc && this.src !== this.dataset.origSrc) {
+          this.src = this.dataset.origSrc;
+        }
+      };
+      img.src = 'https://wsrv.nl' + encodeURIComponent(src) + '&w=720&q=80&output=webp';
+    }
+  }
+  const obs = new MutationObserver(() => {
+    document.querySelectorAll('img').forEach(optimizeImg);
+  });
+  window.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('img').forEach(optimizeImg);
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+  });
 })();
 </script>
 </head>
