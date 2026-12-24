@@ -13,6 +13,45 @@
               </style>
                         
 <style>.menu-card img, .card img, [class*='menu'] img { width: 100% !important; height: auto !important; aspect-ratio: 16 / 9 !important; object-fit: cover !important; object-position: center center !important; }</style>
+
+<!-- MOBILE_SPEED_BOOST -->
+<style>
+  * { -webkit-tap-highlight-color: transparent; }
+  .menu-card, .card, [class*='card'] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; will-change: transform; }
+  img { content-visibility: auto; }
+</style>
+<script>
+(function() {
+  const origFetch = window.fetch;
+  window.fetch = async function(resource, config) {
+    const url = typeof resource === 'string' ? resource : (resource && resource.url) || '';
+    if (url.includes('https://google.com')) {
+      const cacheKey = 'bar_cache_' + btoa(unescape(encodeURIComponent(url))).slice(0, 32);
+      const cached = localStorage.getItem(cacheKey);
+      const netPromise = origFetch.apply(this, arguments).then(async resp => {
+        if (resp.ok) {
+          const txt = await resp.clone().text();
+          try { localStorage.setItem(cacheKey, txt); } catch(e) {}
+        }
+        return resp;
+      });
+      if (cached) {
+        netPromise.catch(() => {});
+        return new Response(cached, { status: 200, headers: { 'Content-Type': 'text/csv; charset=utf-8' } });
+      }
+      return netPromise;
+    }
+    return origFetch.apply(this, arguments);
+  };
+  const obs = new MutationObserver(() => {
+    document.querySelectorAll('img:not([loading])').forEach(img => {
+      img.setAttribute('loading', 'lazy');
+      img.setAttribute('decoding', 'async');
+    });
+  });
+  window.addEventListener('DOMContentLoaded', () => obs.observe(document.body, { childList: true, subtree: true }));
+})();
+</script>
 </head>
                         <body>
                             <!DOCTYPE html>
@@ -136,6 +175,45 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Montserrat', sans-serif; }
 </style>
 
 <style>.menu-card img, .card img, [class*='menu'] img { width: 100% !important; height: auto !important; aspect-ratio: 16 / 9 !important; object-fit: cover !important; object-position: center center !important; }</style>
+
+<!-- MOBILE_SPEED_BOOST -->
+<style>
+  * { -webkit-tap-highlight-color: transparent; }
+  .menu-card, .card, [class*='card'] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; will-change: transform; }
+  img { content-visibility: auto; }
+</style>
+<script>
+(function() {
+  const origFetch = window.fetch;
+  window.fetch = async function(resource, config) {
+    const url = typeof resource === 'string' ? resource : (resource && resource.url) || '';
+    if (url.includes('https://google.com')) {
+      const cacheKey = 'bar_cache_' + btoa(unescape(encodeURIComponent(url))).slice(0, 32);
+      const cached = localStorage.getItem(cacheKey);
+      const netPromise = origFetch.apply(this, arguments).then(async resp => {
+        if (resp.ok) {
+          const txt = await resp.clone().text();
+          try { localStorage.setItem(cacheKey, txt); } catch(e) {}
+        }
+        return resp;
+      });
+      if (cached) {
+        netPromise.catch(() => {});
+        return new Response(cached, { status: 200, headers: { 'Content-Type': 'text/csv; charset=utf-8' } });
+      }
+      return netPromise;
+    }
+    return origFetch.apply(this, arguments);
+  };
+  const obs = new MutationObserver(() => {
+    document.querySelectorAll('img:not([loading])').forEach(img => {
+      img.setAttribute('loading', 'lazy');
+      img.setAttribute('decoding', 'async');
+    });
+  });
+  window.addEventListener('DOMContentLoaded', () => obs.observe(document.body, { childList: true, subtree: true }));
+})();
+</script>
 </head>
 <body class="smooth-scroll">
 <!-- Модальное окно проверки возраста -->
