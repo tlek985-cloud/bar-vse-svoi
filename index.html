@@ -64,6 +64,29 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 </script>
+
+<!-- MOBILE_HERO_BG -->
+<style>
+  @media (max-width: 768px) {
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: linear-gradient(rgba(13, 17, 23, 0.84), rgba(13, 17, 23, 0.90)), url('https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=1920&q=80') center center / cover no-repeat;
+      filter: blur(6px);
+      transform: scale(1.06);
+      z-index: -1;
+      pointer-events: none;
+    }
+    body, section, main {
+      background-color: transparent !important;
+    }
+    .menu-card, .card, [class*='card'], [class*='afisha'] > div > div {
+      background: rgba(22, 27, 36, 0.78) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+  }
+</style>
 </head>
                         <body>
                             <!DOCTYPE html>
@@ -238,6 +261,29 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 </script>
+
+<!-- MOBILE_HERO_BG -->
+<style>
+  @media (max-width: 768px) {
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: linear-gradient(rgba(13, 17, 23, 0.84), rgba(13, 17, 23, 0.90)), url('https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=1920&q=80') center center / cover no-repeat;
+      filter: blur(6px);
+      transform: scale(1.06);
+      z-index: -1;
+      pointer-events: none;
+    }
+    body, section, main {
+      background-color: transparent !important;
+    }
+    .menu-card, .card, [class*='card'], [class*='afisha'] > div > div {
+      background: rgba(22, 27, 36, 0.78) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+  }
+</style>
 </head>
 <body class="smooth-scroll">
 <!-- Модальное окно проверки возраста -->
